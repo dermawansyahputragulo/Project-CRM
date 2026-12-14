@@ -7,13 +7,17 @@ foreach ($promos as $p) { if ($p['berlaku_mulai'] === $p['berlaku_sampai']) { $d
 $namaMenu = array_column($menus, 'nama', 'id');
 $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['status'] === 'belum_dipakai')) : 0;
 ?>
-<section class="hero" id="beranda">
-  <div>
+<section class="home-top" id="beranda" aria-labelledby="beranda-title">
+  <div class="home-welcome">
     <span class="eyebrow">CRM Pelanggan · Aek Kanopan</span>
-    <h1>Bakso hangat, harga bersahabat.</h1>
-    <p>Lihat menu, promo aktif, dan diskon hari ini. Beli langsung di warung, admin mencatat transaksi, lalu point masuk ke akunmu dan bisa ditukar voucher.</p>
-    <div class="hero-actions"><a class="btn" href="#menu">Lihat Menu</a><a class="btn soft" href="#point">Point &amp; Voucher</a></div>
-    <?php if ($user): ?><p class="small muted">Halo, <strong><?= esc($user['nama']) ?></strong> · saldo <?= number_format((int) $user['poin'], 0, ',', '.') ?> point</p><?php endif; ?>
+    <h1 id="beranda-title"><?= $user ? 'Halo, ' . esc($user['nama']) : 'Warung Bakso Gangsar' ?></h1>
+    <p><?= $user ? 'Cek diskon hari ini, menu, dan point kamu. Beli di warung, admin mencatat transaksi, point otomatis bertambah.' : 'Lihat menu, promo aktif, dan diskon hari ini. Masuk untuk melihat point dan voucher kamu.' ?></p>
+    <div class="home-stats">
+      <div><span>Saldo point</span><strong><?= $user ? number_format((int) $user['poin'], 0, ',', '.') : '—' ?></strong></div>
+      <div><span>Voucher aktif</span><strong><?= $user ? $aktifVoucher : '—' ?></strong></div>
+      <div><span>Promo aktif</span><strong><?= count($promos) ?></strong></div>
+    </div>
+    <div class="hero-actions"><a class="btn" href="#menu">Lihat Menu &amp; Promo</a><a class="btn soft" href="#point">Point &amp; Voucher</a></div>
   </div>
   <aside class="discount-panel" aria-label="Diskon hari ini">
     <small><?= $diskonHariIni ? 'Diskon hari ini' : 'Promo Warung' ?></small>
@@ -23,6 +27,7 @@ $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['statu
     <?php else: ?>
       <div class="big">Promo</div><p>Belum ada diskon harian. Promo aktif akan tampil di bawah saat admin mengaktifkannya.</p>
     <?php endif; ?>
+    <a class="discount-link" href="#menu">Lihat menu promo →</a>
   </aside>
 </section>
 
@@ -31,7 +36,7 @@ $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['statu
   <div class="section-head"><div><h2 id="promo-title">Promo aktif</h2><p>Potongan yang sedang berlaku di warung.</p></div></div>
   <div class="grid">
   <?php foreach ($promos as $p): ?>
-    <article class="card">
+    <article class="card promo-card">
       <span class="badge"><?= $p['berlaku_mulai'] === $p['berlaku_sampai'] ? 'Diskon hari ini' : 'Promo aktif' ?></span>
       <h3><?= esc($p['nama']) ?></h3>
       <p class="price"><?= $p['tipe'] === 'persen' ? esc($p['nilai']) . '%' : $rp($p['nilai']) ?></p>
