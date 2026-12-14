@@ -9,7 +9,7 @@ foreach ($menus as $m) {
     foreach ($promos as $p) {
         if ($p['aktif'] !== 'Y' || $p['berlaku_mulai'] > date('Y-m-d') || $p['berlaku_sampai'] < date('Y-m-d')) continue;
         if (!empty($p['menu_id']) && (int) $p['menu_id'] !== (int) $m['id']) continue;
-        $potong = $p['tipe'] === 'persen' ? (int) round($m['harga'] * $p['nilai'] / 100) : (int) $p['nilai'];
+        $potong = $p['tipe'] === 'persen' ? (int) floor($m['harga'] * $p['nilai'] / 100) : (int) $p['nilai'];
         $best = min($best, max(0, (int) $m['harga'] - $potong));
     }
     $hargaPromo[$m['id']] = $best;
@@ -31,19 +31,22 @@ foreach ($pelanggan as $p) foreach ($vouchers[$p['id']] ?? [] as $v) $semuaVouch
 
 <section class="admin-section" id="menu" aria-labelledby="menu-title">
   <div class="page-title"><div><h1 id="menu-title">Menu &amp; harga</h1><p>Kelola daftar menu, harga normal, ketersediaan, dan menu yang sedang didiskon.</p></div><a class="btn" href="#tambah-menu">+ Tambah Menu</a></div>
-  <div class="table-wrap"><table><thead><tr><th>Menu</th><th>Kategori</th><th>Harga</th><th>Harga Promo</th><th>Status</th><th>Ubah harga/status</th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>Menu</th><th>Kategori</th><th>Harga</th><th>Harga Promo</th><th>Status</th><th>Edit</th></tr></thead><tbody>
   <?php foreach ($menus as $m): ?><tr>
     <td><strong><?= esc($m['nama']) ?></strong><br><span class="small muted"><?= esc($m['kode']) ?></span></td>
     <td><?= esc($m['kategori']) ?></td><td><?= $rp($m['harga']) ?></td>
     <td><?= $hargaPromo[$m['id']] < (int) $m['harga'] ? '<strong>' . $rp($hargaPromo[$m['id']]) . '</strong>' : '—' ?></td>
     <td><span class="badge <?= $m['aktif'] === 'Y' ? 'green' : 'gray' ?>"><?= $m['aktif'] === 'Y' ? 'Aktif' : 'Tidak aktif' ?></span></td>
-    <td><form class="inline-form" method="post" action="<?= site_url('admin/menu') ?>"><?= csrf_field() ?>
-      <input type="hidden" name="id" value="<?= esc($m['id']) ?>"><input type="hidden" name="kode" value="<?= esc($m['kode']) ?>">
-      <input type="hidden" name="nama" value="<?= esc($m['nama']) ?>"><input type="hidden" name="kategori" value="<?= esc($m['kategori']) ?>">
-      <input type="hidden" name="deskripsi" value="<?= esc($m['deskripsi'] ?? '') ?>">
-      <label>Harga <?= esc($m['nama']) ?><input type="number" min="0" name="harga" value="<?= esc($m['harga']) ?>"></label>
+    <td><details><summary>Edit menu</summary>
+      <form method="post" action="<?= site_url('admin/menu') ?>"><?= csrf_field() ?>
+      <input type="hidden" name="id" value="<?= esc($m['id']) ?>">
+      <label>Kode<input name="kode" value="<?= esc($m['kode']) ?>" required></label>
+      <label>Nama menu<input name="nama" value="<?= esc($m['nama']) ?>" required></label>
+      <label>Kategori<input name="kategori" value="<?= esc($m['kategori']) ?>" required></label>
+      <label>Harga<input type="number" min="0" name="harga" value="<?= esc($m['harga']) ?>" required></label>
+      <label>Deskripsi<input name="deskripsi" value="<?= esc($m['deskripsi'] ?? '') ?>"></label>
       <label>Status<select name="aktif"><option value="Y" <?= $m['aktif'] === 'Y' ? 'selected' : '' ?>>Aktif</option><option value="N" <?= $m['aktif'] === 'N' ? 'selected' : '' ?>>Tidak aktif</option></select></label>
-      <button class="btn small-btn" type="submit">Simpan</button></form></td>
+      <button class="btn small-btn" type="submit">Simpan</button></form></details></td>
   </tr><?php endforeach; ?>
   </tbody></table></div>
 
@@ -85,10 +88,22 @@ foreach ($pelanggan as $p) foreach ($vouchers[$p['id']] ?? [] as $v) $semuaVouch
       <a class="btn" href="#promo-nama">Buat Diskon Hari Ini</a>
     </aside>
   </div>
-  <div class="table-wrap admin-section"><table><thead><tr><th>Nama</th><th>Menu</th><th>Potongan</th><th>Periode</th><th>Status</th></tr></thead><tbody>
+  <div class="table-wrap admin-section"><table><thead><tr><th>Nama</th><th>Menu</th><th>Potongan</th><th>Periode</th><th>Status</th><th>Edit</th></tr></thead><tbody>
   <?php foreach ($promos as $p): ?><tr><td><strong><?= esc($p['nama']) ?></strong></td><td><?= esc($p['menu_id'] ? ($namaMenu[$p['menu_id']] ?? '-') : 'Semua menu') ?></td>
-    <td><?= $p['tipe'] === 'persen' ? esc($p['nilai']) . '%' : $rp($p['nilai']) ?></td><td><?= esc($tanggal($p['berlaku_mulai'])) ?> s.d. <?= esc($tanggal($p['berlaku_sampai'])) ?></td>
-    <td><span class="badge <?= $p['aktif'] === 'Y' ? 'green' : 'gray' ?>"><?= $p['aktif'] === 'Y' ? 'Aktif' : 'Tidak aktif' ?></span></td></tr><?php endforeach; ?>
+    <td><?= $p['tipe'] === 'persen' ? esc($p['nilai']) . '%' : $rp($p['nilai']) ?><?= (int) $p['min_belanja'] > 0 ? '<br><span class="small muted">min. ' . $rp($p['min_belanja']) . '</span>' : '' ?></td><td><?= esc($tanggal($p['berlaku_mulai'])) ?> s.d. <?= esc($tanggal($p['berlaku_sampai'])) ?></td>
+    <td><span class="badge <?= $p['aktif'] === 'Y' ? 'green' : 'gray' ?>"><?= $p['aktif'] === 'Y' ? 'Aktif' : 'Tidak aktif' ?></span></td>
+    <td><details><summary>Edit promo</summary>
+      <form method="post" action="<?= site_url('admin/promo') ?>"><?= csrf_field() ?>
+      <input type="hidden" name="id" value="<?= esc($p['id']) ?>">
+      <label>Nama promo<input name="nama" value="<?= esc($p['nama']) ?>" required></label>
+      <label>Menu sasaran<select name="menu_id"><option value="">Semua menu</option><?php foreach ($menus as $m): ?><option value="<?= esc($m['id']) ?>" <?= (int) ($p['menu_id'] ?? 0) === (int) $m['id'] ? 'selected' : '' ?>><?= esc($m['nama']) ?></option><?php endforeach; ?></select></label>
+      <label>Tipe<select name="tipe"><option value="persen" <?= $p['tipe'] === 'persen' ? 'selected' : '' ?>>Persen</option><option value="nominal" <?= $p['tipe'] === 'nominal' ? 'selected' : '' ?>>Nominal</option></select></label>
+      <label>Nilai<input type="number" min="1" name="nilai" value="<?= esc($p['nilai']) ?>" required></label>
+      <label>Min. belanja<input type="number" min="0" name="min_belanja" value="<?= esc($p['min_belanja']) ?>"></label>
+      <label>Periode mulai<input type="date" name="berlaku_mulai" value="<?= esc($p['berlaku_mulai']) ?>" required></label>
+      <label>Periode selesai<input type="date" name="berlaku_sampai" value="<?= esc($p['berlaku_sampai']) ?>" required></label>
+      <label>Status<select name="aktif"><option value="Y" <?= $p['aktif'] === 'Y' ? 'selected' : '' ?>>Aktif</option><option value="N" <?= $p['aktif'] === 'N' ? 'selected' : '' ?>>Tidak aktif</option></select></label>
+      <button class="btn small-btn" type="submit">Simpan</button></form></details></td></tr><?php endforeach; ?>
   </tbody></table></div>
 </section>
 
@@ -125,16 +140,29 @@ foreach ($pelanggan as $p) foreach ($vouchers[$p['id']] ?? [] as $v) $semuaVouch
     </div>
   </div>
   <div class="card admin-section"><h2>Transaksi terakhir</h2><div class="table-wrap"><table><thead><tr><th>Kode</th><th>Pelanggan</th><th>Subtotal</th><th>Diskon promo</th><th>Voucher</th><th>Total</th><th>Point</th></tr></thead><tbody>
-  <?php foreach ($transaksi as $t): ?><tr><td><strong><?= esc($t['kode']) ?></strong></td><td><?= esc($t['nama_pelanggan']) ?></td><td><?= $rp($t['subtotal']) ?></td><td><?= $rp($t['diskon_promo']) ?></td><td><?= $rp($t['diskon_voucher']) ?></td><td><strong><?= $rp($t['total_bayar']) ?></strong></td><td>+<?= esc($t['poin_didapat']) ?></td></tr><?php endforeach; ?>
+  <?php foreach ($transaksi as $t): ?><tr><td><strong><?= esc($t['kode']) ?></strong><br><a href="<?= site_url('transaksi/' . $t['id'] . '/struk') ?>">Struk</a></td><td><?= esc($t['nama_pelanggan']) ?></td><td><?= $rp($t['subtotal']) ?></td><td><?= $rp($t['diskon_promo']) ?></td><td><?= $rp($t['diskon_voucher']) ?></td><td><strong><?= $rp($t['total_bayar']) ?></strong></td><td>+<?= esc($t['poin_didapat']) ?></td></tr><?php endforeach; ?>
   <?php if (!$transaksi): ?><tr><td colspan="7" class="empty">Belum ada transaksi.</td></tr><?php endif; ?>
   </tbody></table></div></div>
 </section>
 
 <section class="admin-section" id="pelanggan" aria-labelledby="pelanggan-title">
   <div class="page-title"><div><h1 id="pelanggan-title">Data pelanggan</h1><p>Saldo point, total belanja, dan voucher aktif pelanggan.</p></div></div>
-  <div class="table-wrap"><table><thead><tr><th>Nama</th><th>No. HP</th><th>Alamat</th><th>Point</th><th>Total belanja</th><th>Voucher aktif</th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>Nama</th><th>No. HP</th><th>Alamat</th><th>Point</th><th>Total belanja</th><th>Voucher aktif</th><th>Status</th><th>Kelola</th></tr></thead><tbody>
   <?php foreach ($pelanggan as $p): $aktif = array_filter($vouchers[$p['id']] ?? [], static fn($v) => $v['status'] === 'belum_dipakai'); ?>
-    <tr><td><strong><?= esc($p['nama']) ?></strong></td><td><?= esc($p['no_hp'] ?? '-') ?></td><td><?= esc($p['alamat'] ?? '-') ?></td><td><?= esc($p['poin']) ?></td><td><?= $rp($p['total_belanja'] ?? 0) ?></td><td><?= count($aktif) ?></td></tr>
+    <tr><td><strong><?= esc($p['nama']) ?></strong></td><td><?= esc($p['no_hp'] ?? '-') ?></td><td><?= esc($p['alamat'] ?? '-') ?></td><td><?= esc($p['poin']) ?></td><td><?= $rp($p['total_belanja'] ?? 0) ?></td><td><?= count($aktif) ?></td>
+    <td><span class="badge <?= $p['aktif'] === 'Y' ? 'green' : 'gray' ?>"><?= $p['aktif'] === 'Y' ? 'Aktif' : 'Tidak aktif' ?></span></td>
+    <td><details><summary>Edit pelanggan</summary>
+      <form method="post" action="<?= site_url('admin/pelanggan/' . $p['id']) ?>"><?= csrf_field() ?>
+      <label>Nama<input name="nama" value="<?= esc($p['nama']) ?>" required></label>
+      <label>No. HP<input name="no_hp" value="<?= esc($p['no_hp'] ?? '') ?>"></label>
+      <label>Alamat<textarea name="alamat"><?= esc($p['alamat'] ?? '') ?></textarea></label>
+      <label>Status<select name="aktif"><option value="Y" <?= $p['aktif'] === 'Y' ? 'selected' : '' ?>>Aktif</option><option value="N" <?= $p['aktif'] === 'N' ? 'selected' : '' ?>>Tidak aktif</option></select></label>
+      <button class="btn small-btn" type="submit">Simpan</button></form></details>
+      <details><summary>Sesuaikan point</summary>
+      <form method="post" action="<?= site_url('admin/pelanggan/' . $p['id'] . '/poin') ?>"><?= csrf_field() ?>
+      <label>Penyesuaian (+/-)<input type="number" name="delta" required placeholder="Mis. 10 atau -5"></label>
+      <label>Keterangan<input name="keterangan" placeholder="Alasan penyesuaian"></label>
+      <button class="btn small-btn" type="submit">Simpan Point</button></form></details></td></tr>
   <?php endforeach; ?></tbody></table></div>
 </section>
 
@@ -145,5 +173,24 @@ foreach ($pelanggan as $p) foreach ($vouchers[$p['id']] ?? [] as $v) $semuaVouch
     <td><span class="badge <?= $v['status'] === 'belum_dipakai' ? 'green' : 'gray' ?>"><?= esc(str_replace('_', ' ', $v['status'])) ?></span></td></tr><?php endforeach; ?>
   <?php if (!$semuaVoucher): ?><tr><td colspan="6" class="empty">Belum ada voucher pelanggan.</td></tr><?php endif; ?>
   </tbody></table></div>
+</section>
+<section class="admin-section" id="kritik" aria-labelledby="kritik-title">
+  <div class="page-title"><div><h1 id="kritik-title">Kritik &amp; saran pelanggan</h1><p><?= esc($ringkasan['kritik_baru'] ?? 0) ?> belum dibaca. Tandai dibaca atau tanggapi langsung.</p></div></div>
+  <?php if (empty($kritik)): ?><div class="card empty">Belum ada kritik &amp; saran dari pelanggan.</div><?php endif; ?>
+  <?php foreach (($kritik ?? []) as $k): ?>
+  <article class="card">
+    <div class="voucher-top"><strong><?= esc($k['subjek']) ?></strong><span class="badge <?= $k['status'] === 'ditanggapi' ? 'green' : 'gray' ?>"><?= esc($k['status']) ?></span></div>
+    <p><?= esc($k['pesan']) ?></p>
+    <p class="small muted"><?= esc($k['nama_pelanggan']) ?><?= !empty($k['no_hp_pelanggan']) ? ' · ' . esc($k['no_hp_pelanggan']) : '' ?> · <?= esc($tanggal($k['created_at'])) ?></p>
+    <form method="post" action="<?= site_url('admin/kritik-saran/' . $k['id']) ?>"><?= csrf_field() ?><div class="form-grid">
+      <label>Status<select name="status">
+        <option value="baru" <?= $k['status'] === 'baru' ? 'selected' : '' ?>>Baru</option>
+        <option value="dibaca" <?= $k['status'] === 'dibaca' ? 'selected' : '' ?>>Dibaca</option>
+        <option value="ditanggapi" <?= $k['status'] === 'ditanggapi' ? 'selected' : '' ?>>Ditanggapi</option>
+      </select></label>
+      <label class="wide">Balasan admin<textarea name="balasan_admin"><?= esc($k['balasan_admin'] ?? '') ?></textarea></label>
+    </div><button class="btn small-btn" type="submit">Simpan Tanggapan</button></form>
+  </article>
+  <?php endforeach; ?>
 </section>
 <?= $this->endSection() ?>

@@ -32,6 +32,7 @@ $point = isset($user['poin']) ? (int) $user['poin'] : null;
       <h2>LOYALITAS</h2>
       <a href="<?= site_url('admin#aturan') ?>" data-nav="aturan">Aturan Point</a>
       <a href="<?= site_url('admin#voucher') ?>" data-nav="voucher">Voucher</a>
+      <a href="<?= site_url('admin#kritik') ?>" data-nav="kritik">Kritik &amp; Saran</a>
       <h2>LAPORAN</h2>
       <a href="<?= site_url('admin/laporan#penjualan') ?>" data-nav="penjualan" class="<?= $isReport ? 'active' : '' ?>">Laporan Penjualan</a>
       <a href="<?= site_url('admin/laporan#pelanggan') ?>" data-nav="laporan-pelanggan">Laporan Pelanggan</a>
@@ -52,6 +53,7 @@ $point = isset($user['poin']) ? (int) $user['poin'] : null;
       <a href="<?= site_url('pelanggan#point') ?>" data-nav="point">Point &amp; Voucher</a>
       <a href="<?= site_url('pelanggan#riwayat') ?>" data-nav="riwayat">Riwayat</a>
       <a href="<?= site_url('pelanggan#profil') ?>" data-nav="profil">Profil</a>
+      <a href="<?= site_url('pelanggan#kritik') ?>" data-nav="kritik">Kritik &amp; Saran</a>
       <?php if ($role === 'admin'): ?><a href="<?= site_url('admin') ?>">Admin</a><?php endif; ?>
       <?php if ($logged): ?><a href="<?= site_url('logout') ?>">Keluar</a><?php else: ?><a href="<?= site_url('login') ?>">Masuk</a><a href="<?= site_url('register') ?>">Daftar</a><?php endif; ?>
     </nav>

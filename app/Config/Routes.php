@@ -9,6 +9,9 @@ $routes->get('/', 'PelangganCrmController::index');
 $routes->get('pelanggan', 'PelangganCrmController::index');
 $routes->post('pelanggan/tukar-poin', 'PelangganCrmController::tukarPoin');
 $routes->post('pelanggan/profil', 'PelangganCrmController::updateProfil');
+$routes->post('pelanggan/ganti-password', 'PelangganCrmController::gantiPassword');
+$routes->post('pelanggan/kritik-saran', 'PelangganCrmController::kirimKritik');
+$routes->get('transaksi/(:num)/struk', 'PelangganCrmController::struk/$1');
 
 $routes->get('dashboard', 'AdminWarungController::index');
 $routes->group('admin', static function ($routes) {
@@ -17,6 +20,9 @@ $routes->group('admin', static function ($routes) {
     $routes->post('promo', 'AdminWarungController::simpanPromo');
     $routes->post('aturan', 'AdminWarungController::simpanAturan');
     $routes->post('transaksi', 'AdminWarungController::catatTransaksi');
+    $routes->post('pelanggan/(:num)', 'AdminWarungController::simpanPelanggan/$1');
+    $routes->post('pelanggan/(:num)/poin', 'AdminWarungController::sesuaikanPoin/$1');
+    $routes->post('kritik-saran/(:num)', 'AdminWarungController::tanggapiKritik/$1');
     $routes->get('laporan', 'AdminWarungController::laporan');
 });
 

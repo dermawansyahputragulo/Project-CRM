@@ -11,7 +11,7 @@
 <label for="username">Username<input id="username" name="username" autocomplete="username" placeholder="Pilih username" value="<?= old('username') ?>" required></label>
 <label for="email">Email<input id="email" type="email" name="email" autocomplete="email" placeholder="contoh@email.com" value="<?= old('email') ?>" required></label>
 <label for="no_hp">No. HP / WhatsApp (opsional)<input id="no_hp" type="tel" name="no_hp" autocomplete="tel" placeholder="08xxxxxxxxxx" value="<?= old('no_hp') ?>"></label>
-<label for="password">Kata sandi<input id="password" type="password" name="password" autocomplete="new-password" placeholder="Minimal 6 karakter" required></label>
+<label for="password">Kata sandi<input id="password" type="password" name="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required></label>
 <label for="konfirmasi_password">Konfirmasi kata sandi<input id="konfirmasi_password" type="password" name="konfirmasi_password" autocomplete="new-password" placeholder="Ulangi kata sandi" required></label>
 <button class="btn" type="submit">Daftar</button><?= form_close() ?>
 <p class="auth-links">Sudah punya akun? <a href="<?= site_url('login') ?>">Masuk di sini</a><br><a href="<?= site_url('/') ?>">← Kembali ke beranda</a></p>

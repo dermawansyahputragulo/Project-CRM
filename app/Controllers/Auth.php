@@ -19,8 +19,15 @@ class Auth extends BaseController
     /**
      * Menyimpan sesi autentikasi pengguna dan menentukan tujuan redirect.
      */
+    /** Token reset/remember hanya disimpan sebagai hash SHA-256 di database. */
+    private static function hashToken(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+
     private function setUserSession(array $user): void
     {
+        session()->regenerate(true);
         session()->set([
             'id'        => $user['id'],
             'username'  => $user['username'],
@@ -52,7 +59,7 @@ class Auth extends BaseController
         // Cek remember me cookie - auto login jika ada
         $rememberToken = get_cookie('remember_token');
         if ($rememberToken) {
-            $user = $this->userModel->where('remember_token', $rememberToken)->first();
+            $user = $this->userModel->where('remember_token', self::hashToken($rememberToken))->first();
             if ($user && $user['aktif'] == 'Y') {
                 $this->setUserSession($user);
                 return redirect()->to($this->resolveRedirectAfterAuth($user['role'] ?? 'member'));
@@ -93,20 +100,14 @@ class Auth extends BaseController
 
         $user = $this->userModel->where('username', $username)->first();
 
-        if (!$user) {
+        // Pesan generik: tidak membedakan username tidak ada, password salah,
+        // atau akun nonaktif, agar tidak bisa dipakai enumerasi akun.
+        $passwordOk = $user
+            ? password_verify($password, $user['password'])
+            : password_verify($password, '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
+        if (!$user || !$passwordOk || $user['aktif'] != 'Y') {
             return redirect()->back()->withInput()
-                ->with('gagal', ['Username tidak sesuai atau belum terdaftar.']);
-        }
-
-        if (!password_verify($password, $user['password'])) {
-            return redirect()->back()->withInput()
-                ->with('gagal', ['Password tidak sesuai.']);
-        }
-
-        //Validasi akun aktif
-        if ($user['aktif'] != 'Y') {
-            return redirect()->back()->withInput()
-                ->with('gagal', ['Akun Anda belum aktif atau telah dinonaktifkan. Hubungi administrator.']);
+                ->with('gagal', ['Username atau kata sandi tidak sesuai.']);
         }
 
         // Set session
@@ -116,7 +117,7 @@ class Auth extends BaseController
         $rememberMe = $this->request->getPost('remember_me');
         if ($rememberMe) {
             $token = bin2hex(random_bytes(32));
-            $this->userModel->update($user['id'], ['remember_token' => $token]);
+            $this->userModel->update($user['id'], ['remember_token' => self::hashToken($token)]);
 
             // Set cookie selama 30 hari
             set_cookie('remember_token', $token, 60 * 60 * 24 * 30);
@@ -181,11 +182,18 @@ class Auth extends BaseController
                     'is_unique'   => 'Email sudah terdaftar',
                 ]
             ],
+            'no_hp' => [
+                'rules'  => 'permit_empty|max_length[20]|is_unique[users.no_hp]',
+                'errors' => [
+                    'max_length' => 'Nomor HP maksimal 20 karakter',
+                    'is_unique'  => 'Nomor HP sudah terdaftar',
+                ]
+            ],
             'password' => [
-                'rules'  => 'required|min_length[6]',
+                'rules'  => 'required|min_length[8]',
                 'errors' => [
                     'required'   => 'Password wajib diisi',
-                    'min_length' => 'Password minimal 6 karakter',
+                    'min_length' => 'Password minimal 8 karakter',
                 ]
             ],
             'konfirmasi_password' => [
@@ -205,7 +213,7 @@ class Auth extends BaseController
             'nama'          => $this->request->getPost('nama'),
             'username'      => $this->request->getPost('username'),
             'email'         => $this->request->getPost('email'),
-            'no_hp'         => $this->request->getPost('no_hp') ?: null,
+            'no_hp'         => trim((string) $this->request->getPost('no_hp')) ?: null,
             'alamat'        => $this->request->getPost('alamat') ?: null,
             'password'      => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
             'aktif'         => 'Y',
@@ -269,58 +277,51 @@ class Auth extends BaseController
         $email = $this->request->getPost('email');
         $user  = $this->userModel->where('email', $email)->first();
 
-        if (!$user) {
-            return redirect()->back()->withInput()
-                ->with('gagal', ['Email tidak ditemukan dalam sistem kami.']);
+        if ($user) {
+            $token   = bin2hex(random_bytes(32));
+            $expires = date('Y-m-d H:i:s', strtotime('+1 hour'));
+
+            $this->userModel->update($user['id'], [
+                'reset_token'         => self::hashToken($token),
+                'reset_token_expires' => $expires,
+            ]);
+
+            $resetLink = site_url("reset-password/{$token}");
+
+            // Link reset hanya dikirim lewat email, tidak pernah ditampilkan
+            // di halaman. Kegagalan kirim dicatat tanpa token/link.
+            try {
+                $emailService = \Config\Services::email();
+                $emailService->SMTPTimeout = 3;
+                $emailService->setFrom(config('Email')->fromEmail ?: 'noreply@example.com', config('Email')->fromName ?: 'Sistem Admin');
+                $emailService->setTo($email);
+                $emailService->setSubject('Reset Password - Warung Bakso Gangsar');
+                $emailService->setMessage("
+                    <h2>Reset Password</h2>
+                    <p>Halo <strong>" . esc($user['nama']) . "</strong>,</p>
+                    <p>Anda menerima email ini karena ada permintaan reset password untuk akun Anda.</p>
+                    <p>Klik link berikut untuk mereset password Anda:</p>
+                    <p><a href='{$resetLink}'>{$resetLink}</a></p>
+                    <p>Link ini berlaku selama <strong>1 jam</strong>.</p>
+                    <p>Jika Anda tidak merasa meminta reset password, abaikan email ini.</p>
+                ");
+                $emailService->setMailType('html');
+                if (!@$emailService->send()) {
+                    log_message('error', 'Gagal mengirim email reset password untuk user id {id}.', ['id' => $user['id']]);
+                }
+            } catch (\Throwable $e) {
+                log_message('error', 'Gagal mengirim email reset password untuk user id {id}: {msg}', ['id' => $user['id'], 'msg' => $e->getMessage()]);
+            }
         }
 
-        // Generate token reset dan simpan ke database
-        $token   = bin2hex(random_bytes(32));
-        $expires = date('Y-m-d H:i:s', strtotime('+1 hour'));
-
-        $this->userModel->update($user['id'], [
-            'reset_token'         => $token,
-            'reset_token_expires' => $expires,
-        ]);
-
-        // Buat link reset password
-        $resetLink = site_url("reset-password/{$token}");
-
-        // Coba kirim email jika memungkinkan (aman untuk simulasi localhost/offline)
-        $emailSent = false;
-        try {
-            $emailService = \Config\Services::email();
-            $emailService->SMTPTimeout = 3;
-            $emailService->setFrom(config('Email')->fromEmail ?: 'noreply@example.com', config('Email')->fromName ?: 'Sistem Admin');
-            $emailService->setTo($email);
-            $emailService->setSubject('Reset Password - Sistem Admin');
-            $emailService->setMessage("
-                <h2>Reset Password</h2>
-                <p>Halo <strong>" . esc($user['nama']) . "</strong>,</p>
-                <p>Anda menerima email ini karena ada permintaan reset password untuk akun Anda.</p>
-                <p>Klik link berikut untuk mereset password Anda:</p>
-                <p><a href='{$resetLink}'>{$resetLink}</a></p>
-                <p>Link ini berlaku selama <strong>1 jam</strong>.</p>
-                <p>Jika Anda tidak merasa meminta reset password, abaikan email ini.</p>
-            ");
-            $emailService->setMailType('html');
-            $emailSent = @$emailService->send();
-        } catch (\Throwable $e) {
-            $emailSent = false;
-        }
-
-        // Redirect ke halaman lupa password dengan data pop-up link reset (simulasi localhost)
-        return redirect()->to('/forgot-password')->with('reset_popup', [
-            'link'       => $resetLink,
-            'email'      => $email,
-            'nama'       => $user['nama'],
-            'email_sent' => $emailSent,
-        ]);
+        // Jawaban selalu sama, ada atau tidak ada email tersebut terdaftar.
+        return redirect()->to('/forgot-password')
+            ->with('success', 'Jika email terdaftar, link reset kata sandi telah dikirim ke email tersebut.');
     }
 
     public function resetPassword($token)
     {
-        $user = $this->userModel->where('reset_token', $token)
+        $user = $this->userModel->where('reset_token', self::hashToken((string) $token))
             ->where('reset_token_expires >', date('Y-m-d H:i:s'))
             ->first();
 
@@ -342,10 +343,10 @@ class Auth extends BaseController
 
         if (!$this->validate([
             'password' => [
-                'rules'  => 'required|min_length[6]',
+                'rules'  => 'required|min_length[8]',
                 'errors' => [
                     'required'   => 'Password baru wajib diisi',
-                    'min_length' => 'Password minimal 6 karakter',
+                    'min_length' => 'Password minimal 8 karakter',
                 ]
             ],
             'konfirmasi_password' => [
@@ -360,7 +361,7 @@ class Auth extends BaseController
                 ->with('gagal', $this->validator->getErrors());
         }
 
-        $user = $this->userModel->where('reset_token', $token)
+        $user = $this->userModel->where('reset_token', self::hashToken((string) $token))
             ->where('reset_token_expires >', date('Y-m-d H:i:s'))
             ->first();
 
@@ -374,6 +375,7 @@ class Auth extends BaseController
             'password'            => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
             'reset_token'         => null,
             'reset_token_expires' => null,
+            'remember_token'      => null,
         ]);
 
         return redirect()->to('/login')

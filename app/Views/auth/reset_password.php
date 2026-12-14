@@ -8,7 +8,7 @@
 <h1>Reset kata sandi</h1><p class="muted">Buat kata sandi baru untuk akunmu.</p>
 <?= form_open('/proses-reset-password') ?><?= csrf_field() ?>
 <input type="hidden" name="token" value="<?= esc($token) ?>">
-<label for="password">Kata sandi baru<input id="password" type="password" name="password" autocomplete="new-password" placeholder="Minimal 6 karakter" required></label>
+<label for="password">Kata sandi baru<input id="password" type="password" name="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required></label>
 <label for="konfirmasi_password">Konfirmasi kata sandi baru<input id="konfirmasi_password" type="password" name="konfirmasi_password" autocomplete="new-password" placeholder="Ulangi kata sandi baru" required></label>
 <button class="btn" type="submit">Simpan Kata Sandi</button><?= form_close() ?>
 <p class="auth-links"><a href="<?= site_url('login') ?>">Kembali ke halaman masuk</a></p>

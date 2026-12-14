@@ -6,7 +6,6 @@
 <?php if (session()->getFlashdata('success') || session()->getFlashdata('pesan')): ?><div class="alert ok" role="status" style="margin-top:24px"><?= esc(session()->getFlashdata('success') ?: session()->getFlashdata('pesan')) ?></div><?php endif; ?>
 
 <h1>Lupa kata sandi</h1><p class="muted">Masukkan email terdaftar untuk mengatur ulang kata sandi.</p>
-<?php if (!empty($resetPopup['link'])): ?><div class="alert ok">Link reset dibuat. <a href="<?= esc($resetPopup['link']) ?>">Buka link reset kata sandi</a></div><?php endif; ?>
 <?= form_open('/proses-forgot-password') ?><?= csrf_field() ?>
 <label for="email">Email<input id="email" type="email" name="email" autocomplete="email" placeholder="Masukkan email terdaftar" value="<?= old('email') ?>" required></label>
 <button class="btn" type="submit">Kirim Link Reset</button><?= form_close() ?>

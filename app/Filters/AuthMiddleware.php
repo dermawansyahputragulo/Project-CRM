@@ -16,8 +16,9 @@ class AuthMiddleware implements FilterInterface
             $rememberToken = get_cookie('remember_token');
             if ($rememberToken) {
                 $userModel = new UserModel();
-                $user      = $userModel->where('remember_token', $rememberToken)->first();
+                $user      = $userModel->where('remember_token', hash('sha256', $rememberToken))->first();
                 if ($user && $user['aktif'] === 'Y') {
+                    session()->regenerate(true);
                     session()->set([
                         'id'        => $user['id'],
                         'username'  => $user['username'],

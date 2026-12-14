@@ -4,7 +4,7 @@ $rp = static fn($n) => 'Rp' . number_format((int) $n, 0, ',', '.');
 $tanggal = static fn($d) => $d ? date('d M Y', strtotime($d)) : '-';
 $diskonHariIni = null;
 foreach ($promos as $p) { if ($p['berlaku_mulai'] === $p['berlaku_sampai']) { $diskonHariIni = $p; break; } }
-$namaMenu = array_column($menus, 'nama', 'id');
+$namaMenu = $namaMenu ?? array_column($menus, 'nama', 'id');
 $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['status'] === 'belum_dipakai')) : 0;
 ?>
 <section class="home-top" id="beranda" aria-labelledby="beranda-title">
@@ -49,6 +49,12 @@ $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['statu
 
 <section class="section" id="menu" aria-labelledby="menu-title">
   <div class="section-head"><div><h2 id="menu-title">Menu &amp; harga</h2><p>Harga normal dan harga promo ditampilkan apa adanya.</p></div><span class="badge green"><?= count($menus) ?> menu tersedia</span></div>
+  <form method="get" action="<?= site_url('pelanggan') ?>" class="card" aria-label="Cari menu"><div class="form-grid">
+    <label for="menu-q">Cari menu<input id="menu-q" type="search" name="q" value="<?= esc($q ?? '') ?>" placeholder="Nama atau deskripsi menu"></label>
+    <label for="menu-kategori">Kategori<select id="menu-kategori" name="kategori"><option value="">Semua kategori</option>
+    <?php foreach (($kategoriMenu ?? []) as $kat): ?><option value="<?= esc($kat) ?>" <?= ($kategoriTerpilih ?? '') === $kat ? 'selected' : '' ?>><?= esc($kat) ?></option><?php endforeach; ?></select></label>
+  </div><div class="actions"><button class="btn" type="submit">Cari</button><?php if (!empty($q) || !empty($kategoriTerpilih)): ?><a class="btn soft" href="<?= site_url('pelanggan#menu') ?>">Reset</a><?php endif; ?></div></form>
+  <?php if (!$menus): ?><div class="card empty">Tidak ada menu yang cocok dengan pencarian.</div><?php endif; ?>
   <div class="grid">
   <?php foreach ($menus as $m): $initial = strtoupper(substr(trim($m['nama']), 0, 1)); ?>
     <article class="card menu-card">
@@ -102,7 +108,7 @@ $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['statu
       <?php foreach ($transaksi as $t): ?><tr>
         <td><strong><?= esc($tanggal($t['created_at'])) ?></strong><br><span class="small muted"><?= esc($t['kode']) ?></span></td>
         <td><?php foreach ($detail[$t['id']] ?? [] as $d): ?><?= esc($d['nama_menu']) ?> ×<?= esc($d['qty']) ?><br><?php endforeach; ?></td>
-        <td><?= $rp($t['total_bayar']) ?></td><td><?= $rp((int) $t['diskon_promo'] + (int) $t['diskon_voucher']) ?></td><td><strong>+<?= esc($t['poin_didapat']) ?></strong></td>
+        <td><?= $rp($t['total_bayar']) ?><br><a href="<?= site_url('transaksi/' . $t['id'] . '/struk') ?>">Lihat struk</a></td><td><?= $rp((int) $t['diskon_promo'] + (int) $t['diskon_voucher']) ?></td><td><strong>+<?= esc($t['poin_didapat']) ?></strong></td>
       </tr><?php endforeach; ?>
     </tbody></table></div><?php endif; ?>
   </section>
@@ -117,7 +123,50 @@ $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['statu
       <label for="profil-alamat">Alamat<textarea id="profil-alamat" name="alamat" autocomplete="street-address"><?= esc($user['alamat'] ?? '') ?></textarea></label>
       <button class="btn" type="submit">Simpan Profil</button>
     </form>
+    <h3>Ganti kata sandi</h3>
+    <form method="post" action="<?= site_url('pelanggan/ganti-password') ?>"><?= csrf_field() ?>
+      <label for="password-lama">Kata sandi saat ini<input id="password-lama" type="password" name="password_lama" autocomplete="current-password" required></label>
+      <label for="password-baru">Kata sandi baru<input id="password-baru" type="password" name="password_baru" autocomplete="new-password" placeholder="Minimal 8 karakter" required></label>
+      <label for="konfirmasi-password">Konfirmasi kata sandi baru<input id="konfirmasi-password" type="password" name="konfirmasi_password" autocomplete="new-password" required></label>
+      <button class="btn" type="submit">Ganti Kata Sandi</button>
+    </form>
     <?php endif; ?>
   </section>
 </div>
+<section class="section" id="mutasi" aria-labelledby="mutasi-title">
+  <div class="section-head"><div><h2 id="mutasi-title">Mutasi point saya</h2><p>Point masuk dan keluar beserta transaksi terkaitnya.</p></div></div>
+  <?php if (!$user): ?><div class="card empty">Masuk untuk melihat mutasi pointmu.</div>
+  <?php elseif (empty($mutasi)): ?><div class="card empty">Belum ada mutasi point.</div>
+  <?php else: ?><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Point</th><th>Keterangan</th><th>Transaksi</th></tr></thead><tbody>
+    <?php foreach ($mutasi as $r): ?><tr>
+      <td><?= esc($tanggal($r['created_at'])) ?></td>
+      <td><span class="badge <?= $r['tipe'] === 'redeem' ? 'gray' : 'green' ?>"><?= esc($r['tipe']) ?></span></td>
+      <td><strong><?= $r['tipe'] === 'redeem' ? '-' : '+' ?><?= esc($r['jumlah_poin']) ?></strong></td>
+      <td><?= esc($r['keterangan']) ?></td>
+      <td><?= !empty($r['kode_transaksi']) ? esc($r['kode_transaksi']) : '-' ?></td>
+    </tr><?php endforeach; ?>
+  </tbody></table></div><?php endif; ?>
+</section>
+
+<section class="section" id="kritik" aria-labelledby="kritik-title">
+  <div class="section-head"><div><h2 id="kritik-title">Kritik &amp; saran</h2><p>Sampaikan masukan untuk Warung Bakso Gangsar; admin akan menanggapinya di sini.</p></div></div>
+  <?php if (!$user): ?><div class="card empty">Masuk untuk mengirim kritik &amp; saran.</div>
+  <?php else: ?>
+  <div class="card">
+    <form method="post" action="<?= site_url('pelanggan/kritik-saran') ?>"><?= csrf_field() ?>
+      <label for="kritik-subjek">Subjek<input id="kritik-subjek" name="subjek" maxlength="100" required placeholder="Mis. Rasa kuah, kebersihan, pelayanan"></label>
+      <label for="kritik-pesan">Pesan<textarea id="kritik-pesan" name="pesan" maxlength="2000" required></textarea></label>
+      <button class="btn" type="submit">Kirim Kritik &amp; Saran</button>
+    </form>
+  </div>
+  <?php foreach (($kritik ?? []) as $k): ?>
+  <article class="card">
+    <div class="voucher-top"><strong><?= esc($k['subjek']) ?></strong><span class="badge <?= $k['status'] === 'ditanggapi' ? 'green' : 'gray' ?>"><?= esc($k['status']) ?></span></div>
+    <p><?= esc($k['pesan']) ?></p>
+    <p class="small muted"><?= esc($tanggal($k['created_at'])) ?></p>
+    <?php if (!empty($k['balasan_admin'])): ?><p><strong>Tanggapan admin:</strong> <?= esc($k['balasan_admin']) ?></p><?php endif; ?>
+  </article>
+  <?php endforeach; ?>
+  <?php endif; ?>
+</section>
 <?= $this->endSection() ?>

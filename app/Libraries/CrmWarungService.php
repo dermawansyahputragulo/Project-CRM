@@ -57,25 +57,48 @@ class CrmWarungService
             ->orderBy('menu_id','DESC')->findAll();
     }
 
-    public function promoUntukMenu(int $menuId, array $promos): ?array
+    /**
+     * Promo yang berlaku untuk satu menu. Bila beberapa promo aktif tumpang
+     * tindih (spesifik menu maupun umum), dipilih diskon efektif terbesar
+     * untuk harga menu tersebut (Kamus Data/Spesifikasi Proses).
+     * $subtotal (bila diisi) menyaring promo yang syarat min. belanjanya
+     * tidak terpenuhi, sehingga promo eligible berikutnya tetap bisa dipakai.
+     */
+    public function promoUntukMenu(int $menuId, array $promos, ?int $harga = null, ?int $subtotal = null): ?array
     {
-        $umum = null;
+        $terbaik = null; $diskonTerbaik = -1;
         foreach ($promos as $p) {
-            if (!empty($p['menu_id']) && (int)$p['menu_id'] === $menuId) return $p;
-            if (empty($p['menu_id']) && $umum === null) $umum = $p;
+            if (!empty($p['menu_id']) && (int)$p['menu_id'] !== $menuId) continue;
+            if ($subtotal !== null && $subtotal < (int)($p['min_belanja'] ?? 0)) continue;
+            // Tanpa harga, urutan promoAktif() (spesifik dulu) dipertahankan.
+            $diskon = $harga === null ? 0 : self::hitungDiskon($harga, $p);
+            if ($diskon > $diskonTerbaik) { $terbaik = $p; $diskonTerbaik = $diskon; }
         }
-        return $umum;
+        return $diskonTerbaik > 0 || $harga === null ? $terbaik : null;
     }
 
-    public function menuDenganPromo(): array
+    public function menuDenganPromo(?string $q = null, ?string $kategori = null): array
     {
         $promos = $this->promoAktif();
-        $menus = (new MenuModel())->where('aktif','Y')->orderBy('kategori')->orderBy('nama')->findAll();
+        $model = (new MenuModel())->where('aktif','Y');
+        if ($kategori !== null && $kategori !== '') $model->where('kategori', $kategori);
+        if ($q !== null && trim($q) !== '') {
+            $model->groupStart()->like('nama', trim($q))->orLike('deskripsi', trim($q))->groupEnd();
+        }
+        $menus = $model->orderBy('kategori')->orderBy('nama')->findAll();
         foreach ($menus as &$m) {
-            $m['promo'] = $this->promoUntukMenu((int)$m['id'], $promos);
+            $m['promo'] = $this->promoUntukMenu((int)$m['id'], $promos, (int)$m['harga']);
             $m['harga_promo'] = self::hargaPromo((int)$m['harga'], $m['promo']);
         }
         return $menus;
+    }
+
+    /** Daftar kategori menu aktif untuk filter pencarian. */
+    public function kategoriMenu(): array
+    {
+        $rows = (new MenuModel())->select('kategori')->where('aktif','Y')
+            ->groupBy('kategori')->orderBy('kategori')->findAll();
+        return array_column($rows, 'kategori');
     }
 
     /** Tandai voucher lewat masa berlaku sebagai kedaluwarsa, lalu kembalikan daftar user. */
@@ -105,7 +128,7 @@ class CrmWarungService
             $id = (new VoucherPelangganModel())->insert($voucher, true);
             (new UserModel())->update($userId, ['poin'=>(int)$user['poin']-$butuh]);
             (new RiwayatPoinModel())->insert([
-                'user_id'=>$userId,'pesanan_id'=>null,'tipe'=>'redeem','jumlah_poin'=>$butuh,
+                'user_id'=>$userId,'pesanan_id'=>null,'transaksi_id'=>null,'tipe'=>'redeem','jumlah_poin'=>$butuh,
                 'keterangan'=>'Penukaran point menjadi voucher '.$kode,'created_at'=>date('Y-m-d H:i:s'),
             ]);
             $db->transComplete();
@@ -130,18 +153,14 @@ class CrmWarungService
             foreach ($items as $menuId=>$qty) {
                 $menu = (new MenuModel())->where('id',(int)$menuId)->where('aktif','Y')->first();
                 if (!$menu) throw new RuntimeException('Menu tidak tersedia.');
-                $promo = $this->promoUntukMenu((int)$menuId,$promos);
-                // Promo umum hanya berlaku bila subtotal kotor mencapai min_belanja; dicek setelah loop.
-                $harga=(int)$menu['harga']; $hargaPromo=self::hargaPromo($harga,$promo);
-                $details[]=['menu'=>$menu,'promo'=>$promo,'qty'=>$qty,'harga'=>$harga,'harga_promo'=>$hargaPromo];
-                $subtotal += $harga*$qty; $diskonPromo += ($harga-$hargaPromo)*$qty;
+                $harga=(int)$menu['harga'];
+                $details[]=['menu'=>$menu,'promo'=>null,'qty'=>$qty,'harga'=>$harga,'harga_promo'=>$harga];
+                $subtotal += $harga*$qty;
             }
-            // Batalkan diskon promo yang syarat minimumnya tidak terpenuhi.
             foreach ($details as &$d) {
-                if ($d['promo'] && $subtotal < (int)($d['promo']['min_belanja'] ?? 0)) {
-                    $diskonPromo -= ($d['harga']-$d['harga_promo'])*$d['qty'];
-                    $d['harga_promo']=$d['harga']; $d['promo']=null;
-                }
+                $d['promo'] = $this->promoUntukMenu((int)$d['menu']['id'], $promos, $d['harga'], $subtotal);
+                $d['harga_promo'] = self::hargaPromo($d['harga'], $d['promo']);
+                $diskonPromo += ($d['harga']-$d['harga_promo'])*$d['qty'];
             } unset($d);
             $setelahPromo = max(0,$subtotal-$diskonPromo);
             $voucher=null; $diskonVoucher=0;
@@ -178,7 +197,7 @@ class CrmWarungService
                 'total_belanja'=>(int)($user['total_belanja'] ?? 0)+$total,
             ]);
             if ($poin>0) (new RiwayatPoinModel())->insert([
-                'user_id'=>$userId,'pesanan_id'=>null,'tipe'=>'earn','jumlah_poin'=>$poin,
+                'user_id'=>$userId,'pesanan_id'=>null,'transaksi_id'=>(int)$trxId,'tipe'=>'earn','jumlah_poin'=>$poin,
                 'keterangan'=>'Point dari transaksi '.$kode,'created_at'=>date('Y-m-d H:i:s'),
             ]);
             $db->transComplete();
