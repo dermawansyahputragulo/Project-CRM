@@ -67,3 +67,32 @@ Additionally, make sure that the following extensions are enabled in your PHP:
 - json (enabled by default - don't turn it off)
 - [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
 - [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+
+## CRM Warung Bakso Gangsar (Programming WBS 3)
+
+Aplikasi ini dibangun dengan **CodeIgniter 4** dan PHP 8.2+ untuk proyek MPSI
+CRM Warung Bakso Gangsar. Ruang lingkup mengikuti WBS/Jira:
+
+- Pelanggan melihat menu dan harga, promo aktif, diskon hari ini, saldo point,
+  voucher (syarat, masa berlaku, status), profil, dan riwayat pembelian.
+- Admin mengelola menu/harga, promosi dan diskon harian, data pelanggan,
+  aturan point/voucher, mencatat transaksi di warung, dan melihat laporan
+  penjualan, pelanggan, point, serta penggunaan voucher.
+- Aturan contoh awal: transaksi Rp10.000 memperoleh 1 point; 100 point ditukar
+  menjadi voucher Rp10.000 (min. belanja Rp30.000, berlaku 30 hari).
+- Keranjang, checkout pengiriman, COD/ongkir/transfer, tier member, dan ulasan
+  produk dari template lama tidak diekspos sebagai alur utama.
+
+Setup lokal contoh (SQLite):
+
+```bash
+composer install
+cp env .env   # sesuaikan database.default.* ; jangan commit .env
+php spark migrate
+php spark db:seed UserSeeder
+php spark db:seed WarungBaksoSeeder
+php spark serve
+```
+
+Untuk MySQL/XAMPP, arahkan `database.default.*` pada `.env` ke database MySQL
+lalu jalankan migration dan seeder yang sama.

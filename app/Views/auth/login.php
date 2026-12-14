@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk - DMBotzZ</title>
+    <title>Masuk - Warung Bakso Gangsar</title>
     
     <!-- SEO Optimization -->
     <meta name="description" content="Login Screen - Spark Admin Premium Bootstrap 5 Admin Dashboard Template">
@@ -36,14 +36,14 @@
                 <!-- Brand Identity -->
                 <a href="<?= site_url('/') ?>" class="login-brand text-decoration-none mb-0">
                     <i class="bi bi-asterisk"></i>
-                    <span>DMBotzZ</span>
+                    <span>Warung Bakso Gangsar</span>
                 </a>
                 <button type="button" class="btn-theme-toggle" data-theme-toggle-btn onclick="window.DMBotzZTheme.toggle()" aria-label="Toggle tema">
                     <i class="bi bi-moon-stars-fill" data-theme-icon></i>
                 </button>
             </div>
             
-            <p class="login-subtitle">Masuk ke akun member atau admin DMBotzZ</p>
+            <p class="login-subtitle">Masuk ke akun pelanggan atau admin Warung Bakso Gangsar</p>
 
             <?php if (session()->getFlashdata('gagal')): ?>
             <div class="alert alert-danger">
@@ -108,7 +108,7 @@
             
             <!-- Footer Link: Register -->
             <p class="login-footer-text">
-                Belum punya akun member? <a href="<?= site_url('register') ?>" id="link-register">Daftar member (+500 poin)</a><br>
+                Belum punya akun member? <a href="<?= site_url('register') ?>" id="link-register">Daftar pelanggan (+500 poin)</a><br>
                 <a href="<?= site_url('/') ?>" class="d-inline-block mt-2 text-decoration-none"><i class="bi bi-arrow-left"></i> Kembali ke toko</a>
             </p>
             

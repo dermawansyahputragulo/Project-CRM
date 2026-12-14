@@ -5,7 +5,7 @@ use App\Models\UserModel;
 
 class Auth extends BaseController
 {
-    public const BONUS_POIN_REGISTER = 500;
+    public const BONUS_POIN_REGISTER = 0; // WBS: point hanya dari transaksi warung
 
     protected $helpers = ['cookie', 'form', 'url'];
     protected $userModel;
@@ -41,7 +41,7 @@ class Auth extends BaseController
             return $intended;
         }
 
-        return $role === 'admin' ? '/dashboard' : '/';
+        return $role === 'admin' ? '/admin' : '/pelanggan';
     }
 
     // =============================================
@@ -221,20 +221,20 @@ class Auth extends BaseController
             null,
             'bonus',
             self::BONUS_POIN_REGISTER,
-            'Bonus pendaftaran member baru CRM DMBotzZ'
+            'Pendaftaran pelanggan CRM Warung Bakso Gangsar'
         );
 
-        // Jika daftar dari alur checkout, langsung masuk sesi dan kembali ke checkout
+        // Jika ada tujuan setelah login, langsung masuk sesi
         if (session()->get('redirect_after_login')) {
             $newUser = $this->userModel->find($userId);
             $this->setUserSession($newUser);
             $target = $this->resolveRedirectAfterAuth('member');
             return redirect()->to($target)
-                ->with('pesan', 'Pendaftaran member berhasil & Anda mendapat ' . self::BONUS_POIN_REGISTER . ' poin bonus!');
+                ->with('pesan', 'Pendaftaran pelanggan berhasil. Selamat datang di Warung Bakso Gangsar!');
         }
 
         return redirect()->to('/login')
-            ->with('success', 'Registrasi member berhasil! Anda mendapat ' . self::BONUS_POIN_REGISTER . ' poin bonus. Silakan login.');
+            ->with('success', 'Registrasi pelanggan berhasil. Silakan login.');
     }
 
     // reset password

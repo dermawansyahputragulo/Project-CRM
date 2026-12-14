@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reset kata sandi - DMBotzZ</title>
+    <title>Reset kata sandi - Warung Bakso Gangsar</title>
     
     <link rel="icon" type="image/png" href="<?= base_url('template/')?>assets/images/favicon.ico">
     <link rel="stylesheet" href="<?= base_url('template/')?>assets/libs/bootstrap/css/bootstrap.min.css">
@@ -23,7 +23,7 @@
             <div class="login-card-header-row">
                 <a href="<?= site_url('/') ?>" class="login-brand text-decoration-none mb-0">
                     <i class="bi bi-asterisk"></i>
-                    <span>DMBotzZ</span>
+                    <span>Warung Bakso Gangsar</span>
                 </a>
                 <button type="button" class="btn-theme-toggle" data-theme-toggle-btn onclick="window.DMBotzZTheme.toggle()" aria-label="Toggle tema">
                     <i class="bi bi-moon-stars-fill" data-theme-icon></i>

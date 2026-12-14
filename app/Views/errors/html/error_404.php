@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 Page Not Found - DMBotzZ</title>
+    <title>404 Page Not Found - Warung Bakso Gangsar</title>
     
     <!-- SEO Optimization -->
-    <meta name="description" content="404 Page Not Found - DMBotzZ">
+    <meta name="description" content="404 Page Not Found - Warung Bakso Gangsar">
     <meta name="author" content="Derr Moriarty.">
     
     <!-- Favicon -->
@@ -35,7 +35,7 @@
             <!-- Brand Identity -->
             <a href="<?= site_url('dashboard') ?>" class="login-brand text-decoration-none">
                 <i class="bi bi-asterisk"></i>
-                <span>DMBotzZ</span>
+                <span>Warung Bakso Gangsar</span>
             </a>
             
             <!-- Giant 404 header with spinning asterisk Zero -->

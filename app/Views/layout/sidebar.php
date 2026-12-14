@@ -2,7 +2,7 @@
     <!-- Brand Logo / Identity -->
     <a href="<?= site_url('dashboard')?>" class="sidebar-brand">
       <i class="bi bi-asterisk"></i>
-      <span>DMBotzZ</span>
+      <span>Warung Bakso Gangsar</span>
     </a>
 
     <!-- Navigation Menu -->
@@ -20,27 +20,27 @@
         </ul>
         <ul class="sidebar-menu-list">
           <li class="sidebar-menu-item">
-            <a href="<?= site_url('profile')?>" class="sidebar-menu-link <?= (uri_string() == 'profile') ? 'active' : '' ?>" id="menu-profile" title="Profile">
+            <a href="<?= site_url('pelanggan#profil')?>" class="sidebar-menu-link <?= (uri_string() == 'profile') ? 'active' : '' ?>" id="menu-profile" title="Profile">
               <i class="bi bi-person-fill"></i>
-              <span>Profile</span>
+              <span>Profil</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="<?= site_url('about')?>" class="sidebar-menu-link <?= (uri_string() == 'about') ? 'active' : '' ?>" id="menu-about" title="About">
+            <a href="<?= site_url('admin#menu')?>" class="sidebar-menu-link <?= (uri_string() == 'about') ? 'active' : '' ?>" id="menu-about" title="About">
               <i class="bi bi-info-circle-fill"></i>
-              <span>About</span>
+              <span>Menu &amp; Harga</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="<?= site_url('contact')?>" class="sidebar-menu-link <?= (uri_string() == 'contact') ? 'active' : '' ?>" id="menu-contact" title="Contact">
+            <a href="<?= site_url('admin#promo')?>" class="sidebar-menu-link <?= (uri_string() == 'contact') ? 'active' : '' ?>" id="menu-contact" title="Contact">
               <i class="bi bi-envelope-fill"></i>
-              <span>Contact</span>
+              <span>Promosi &amp; Diskon</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="<?= site_url('produk')?>" class="sidebar-menu-link <?= (uri_string() == 'produk') ? 'active' : '' ?>" id="menu-produk" title="Produk">
+            <a href="<?= site_url('admin#menu')?>" class="sidebar-menu-link <?= (uri_string() == 'produk') ? 'active' : '' ?>" id="menu-produk" title="Produk">
               <i class="bi bi-database-fill"></i>
-              <span>Produk</span>
+              <span>Menu</span>
             </a>
           </li>
         </ul>
@@ -51,33 +51,33 @@
         <div class="sidebar-menu-title">CRM &amp; Transaksi</div>
         <ul class="sidebar-menu-list">
           <li class="sidebar-menu-item">
-            <a href="<?= site_url('admin/pesanan') ?>" class="sidebar-menu-link <?= str_starts_with(uri_string(), 'admin/pesanan') ? 'active' : '' ?>" title="Pesanan">
+            <a href="<?= site_url('admin#transaksi') ?>" class="sidebar-menu-link <?= str_starts_with(uri_string(), 'admin/pesanan') ? 'active' : '' ?>" title="Pesanan">
               <i class="bi bi-receipt-cutoff"></i>
-              <span>Pesanan</span>
+              <span>Transaksi</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="<?= site_url('admin/pelanggan') ?>" class="sidebar-menu-link <?= (uri_string() == 'admin/pelanggan') ? 'active' : '' ?>" title="Pelanggan CRM">
+            <a href="<?= site_url('admin') ?>" class="sidebar-menu-link <?= (uri_string() == 'admin/pelanggan') ? 'active' : '' ?>" title="Pelanggan CRM">
               <i class="bi bi-people-fill"></i>
               <span>Pelanggan CRM</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="<?= site_url('admin/kupon') ?>" class="sidebar-menu-link <?= (uri_string() == 'admin/kupon') ? 'active' : '' ?>" title="Kupon Promo">
+            <a href="<?= site_url('admin#promo') ?>" class="sidebar-menu-link <?= (uri_string() == 'admin/kupon') ? 'active' : '' ?>" title="Kupon Promo">
               <i class="bi bi-ticket-perforated-fill"></i>
-              <span>Kupon Promo</span>
+              <span>Promosi</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="<?= site_url('admin/interaksi') ?>" class="sidebar-menu-link <?= (uri_string() == 'admin/interaksi') ? 'active' : '' ?>" title="Ulasan & Interaksi">
+            <a href="<?= site_url('admin/laporan') ?>" class="sidebar-menu-link <?= (uri_string() == 'admin/interaksi') ? 'active' : '' ?>" title="Ulasan & Interaksi">
               <i class="bi bi-chat-heart-fill"></i>
-              <span>Ulasan CRM</span>
+              <span>Laporan</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
             <a href="<?= site_url('/') ?>" class="sidebar-menu-link" title="Lihat Storefront">
               <i class="bi bi-shop"></i>
-              <span>Lihat Toko</span>
+              <span>Lihat Pelanggan</span>
             </a>
           </li>
         </ul>

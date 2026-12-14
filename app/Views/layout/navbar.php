@@ -27,7 +27,7 @@
 
       <!-- Mid navbar: search pill -->
       <div class="navbar-search-wrapper">
-        <input type="text" class="navbar-search-input" placeholder="Cari di DMBotzZ" id="main-search">
+        <input type="text" class="navbar-search-input" placeholder="Cari di Warung Bakso Gangsar" id="main-search">
         <button class="navbar-search-btn" aria-label="Cari">
           <i class="bi bi-search"></i>
         </button>

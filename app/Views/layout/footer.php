@@ -1,7 +1,7 @@
 <footer class="footer-custom">
       <div class="footer-left">
         <span class="footer-logo">
-          <i class="bi bi-asterisk"></i> DMBotzZ
+          <i class="bi bi-asterisk"></i> Warung Bakso Gangsar
         </span>
       </div>
       <div class="footer-right">
