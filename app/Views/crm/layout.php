@@ -1,28 +1,84 @@
-<?php $rp=static fn($n)=>'Rp'.number_format((int)$n,0,',','.'); ?>
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<?php
+$uri = trim(service('uri')->getPath(), '/');
+$isAdmin = $uri === 'admin' || str_starts_with($uri, 'admin/') || $uri === 'dashboard';
+$isReport = str_contains($uri, 'laporan');
+$role = session()->get('role');
+$logged = (bool) session()->get('logged_in');
+$point = isset($user['poin']) ? (int) $user['poin'] : null;
+?>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CRM Warung Bakso Gangsar: menu, promo, diskon harian, point, voucher, transaksi, dan laporan.">
 <title><?= esc($title ?? 'Warung Bakso Gangsar') ?></title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#fff8ee;color:#241611}
-a{color:#9a1b12}header{position:sticky;top:0;background:#2a1b16;color:#fff8ee;padding:14px 5vw;display:flex;gap:22px;align-items:center;flex-wrap:wrap;z-index:5}
-header .brand{font-weight:900;font-size:20px;color:#fff;text-decoration:none}header nav{display:flex;gap:16px;flex-wrap:wrap}header nav a{color:#f3dfc2;text-decoration:none;font-weight:650}
-main{max-width:1240px;margin:auto;padding:30px 5vw 70px}.hero{background:linear-gradient(120deg,#7a1d12,#b42318 55%,#d97706);color:white;border-radius:28px;padding:42px;margin-bottom:26px}
-.hero h1{font-size:clamp(32px,5vw,54px);margin:0 0 10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.card{background:#fffdf8;border:1px solid #eadbc8;border-radius:22px;padding:22px;box-shadow:0 12px 30px rgba(42,27,22,.07);margin-bottom:20px}
-.price{font-size:24px;font-weight:900}.old{text-decoration:line-through;color:#8a7460}.badge{display:inline-block;background:#ffedd5;color:#7a1d12;border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
-.green{background:#dcfce7;color:#166534}.btn{display:inline-block;border:0;background:#b42318;color:#fff;padding:11px 18px;border-radius:999px;font-weight:800;cursor:pointer;text-decoration:none}
-.btn.alt{background:#2a1b16}input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d8c3aa;border-radius:12px;margin:5px 0 13px;background:white}
-label{font-weight:700;font-size:14px}table{width:100%;border-collapse:collapse;overflow-x:auto;display:block}th,td{text-align:left;padding:10px;border-bottom:1px solid #eadbc8;white-space:nowrap}
-.alert{padding:14px 18px;border-radius:14px;margin-bottom:18px}.ok{background:#dcfce7}.err{background:#fee2e2}.muted{color:#776557}.stat{font-size:34px;font-weight:900}
-@media print{header,.no-print{display:none}main{padding:0}}
-</style></head><body>
-<header><a class="brand" href="<?= site_url('/') ?>">🍜 Warung Bakso Gangsar</a>
-<nav><a href="<?= site_url('/') ?>">Beranda</a><a href="<?= site_url('pelanggan#menu') ?>">Menu &amp; Promo</a>
-<a href="<?= site_url('pelanggan#point') ?>">Point &amp; Voucher</a><a href="<?= site_url('pelanggan#riwayat') ?>">Riwayat</a>
-<?php if(session()->get('role')==='admin'): ?><a href="<?= site_url('admin') ?>">Admin</a><a href="<?= site_url('admin/laporan') ?>">Laporan</a><?php endif; ?>
-<?php if(session()->get('logged_in')): ?><a href="<?= site_url('pelanggan#profil') ?>"><?= esc(session()->get('nama')) ?></a><a href="<?= site_url('logout') ?>">Keluar</a>
-<?php else: ?><a href="<?= site_url('login') ?>">Masuk</a><a href="<?= site_url('register') ?>">Daftar</a><?php endif; ?></nav></header>
-<main>
-<?php if(session()->getFlashdata('pesan')): ?><div class="alert ok"><?= esc(session()->getFlashdata('pesan')) ?></div><?php endif; ?>
-<?php foreach((array)(session()->getFlashdata('gagal') ?? []) as $e): ?><div class="alert err"><?= esc(is_array($e)?implode(', ',$e):$e) ?></div><?php endforeach; ?>
+<link rel="stylesheet" href="<?= base_url('assets/css/crm-gangsar.css') ?>">
+</head>
+<body>
+<a class="skip-link" href="#konten">Lewati ke konten</a>
+<?php if ($isAdmin): ?>
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="adminSidebar" aria-label="Navigasi admin">
+    <a class="brand" href="<?= site_url('admin') ?>"><span class="brand-mark" aria-hidden="true">BG</span><span><strong>Bakso Gangsar</strong><small>Panel Admin CRM</small></span></a>
+    <nav class="admin-nav">
+      <h2>UTAMA</h2>
+      <a href="<?= site_url('admin#dashboard') ?>" data-nav="dashboard">Dashboard</a>
+      <h2>KELOLA</h2>
+      <a href="<?= site_url('admin#menu') ?>" data-nav="menu">Menu &amp; Harga</a>
+      <a href="<?= site_url('admin#promo') ?>" data-nav="promo">Promosi &amp; Diskon</a>
+      <a href="<?= site_url('admin#pelanggan') ?>" data-nav="pelanggan">Data Pelanggan</a>
+      <a href="<?= site_url('admin#transaksi') ?>" data-nav="transaksi">Transaksi</a>
+      <h2>LOYALITAS</h2>
+      <a href="<?= site_url('admin#aturan') ?>" data-nav="aturan">Aturan Point</a>
+      <a href="<?= site_url('admin#voucher') ?>" data-nav="voucher">Voucher</a>
+      <h2>LAPORAN</h2>
+      <a href="<?= site_url('admin/laporan#penjualan') ?>" data-nav="penjualan" class="<?= $isReport ? 'active' : '' ?>">Laporan Penjualan</a>
+      <a href="<?= site_url('admin/laporan#pelanggan') ?>" data-nav="laporan-pelanggan">Laporan Pelanggan</a>
+      <a href="<?= site_url('admin/laporan#point-voucher') ?>" data-nav="point-voucher">Point &amp; Voucher</a>
+    </nav>
+    <div class="admin-user"><strong><?= esc(session()->get('nama') ?: 'Admin Warung') ?></strong><span>Hak akses admin</span><a href="<?= site_url('logout') ?>">Keluar</a></div>
+  </aside>
+  <main class="admin-main" id="konten">
+    <div class="admin-topbar"><a class="brand" href="<?= site_url('admin') ?>"><span class="brand-mark">BG</span><span><strong>Bakso Gangsar</strong><small>Panel Admin CRM</small></span></a><button class="nav-toggle" type="button" aria-controls="adminSidebar" aria-expanded="false" data-sidebar-toggle>Menu</button></div>
+<?php else: ?>
+<header class="customer-header">
+  <div class="customer-header-inner">
+    <a class="brand" href="<?= site_url('/') ?>"><span class="brand-mark" aria-hidden="true">BG</span><span><strong>Warung Bakso Gangsar</strong><small>CRM Pelanggan</small></span></a>
+    <button class="nav-toggle" type="button" aria-controls="customerNav" aria-expanded="false" data-nav-toggle>Menu</button>
+    <nav class="customer-nav" id="customerNav" aria-label="Navigasi pelanggan">
+      <a href="<?= site_url('/#beranda') ?>" data-nav="beranda">Beranda</a>
+      <a href="<?= site_url('pelanggan#menu') ?>" data-nav="menu">Menu &amp; Promo</a>
+      <a href="<?= site_url('pelanggan#point') ?>" data-nav="point">Point &amp; Voucher</a>
+      <a href="<?= site_url('pelanggan#riwayat') ?>" data-nav="riwayat">Riwayat</a>
+      <a href="<?= site_url('pelanggan#profil') ?>" data-nav="profil">Profil</a>
+      <?php if ($role === 'admin'): ?><a href="<?= site_url('admin') ?>">Admin</a><?php endif; ?>
+      <?php if ($logged): ?><a href="<?= site_url('logout') ?>">Keluar</a><?php else: ?><a href="<?= site_url('login') ?>">Masuk</a><a href="<?= site_url('register') ?>">Daftar</a><?php endif; ?>
+    </nav>
+    <?php if ($point !== null): ?><span class="point-pill"><?= number_format($point, 0, ',', '.') ?> point</span><?php endif; ?>
+  </div>
+</header>
+<main class="customer-main" id="konten">
+<?php endif; ?>
+<?php if (session()->getFlashdata('pesan')): ?><div class="alert ok" role="status"><?= esc(session()->getFlashdata('pesan')) ?></div><?php endif; ?>
+<?php foreach ((array) (session()->getFlashdata('gagal') ?? []) as $e): ?><div class="alert err" role="alert"><?= esc(is_array($e) ? implode(', ', $e) : $e) ?></div><?php endforeach; ?>
 <?= $this->renderSection('content') ?>
-</main></body></html>
+</main>
+<?php if (!$isAdmin): ?><footer class="footer"><span>Warung Bakso Gangsar · Aek Kanopan</span><span>Menu, promo, point, dan voucher dalam satu CRM.</span></footer><?php endif; ?>
+<?php if ($isAdmin): ?></div><?php endif; ?>
+<script>
+(function(){
+  var navToggle=document.querySelector('[data-nav-toggle]'),nav=document.getElementById('customerNav');
+  if(navToggle&&nav){navToggle.addEventListener('click',function(){var open=nav.classList.toggle('open');navToggle.setAttribute('aria-expanded',open?'true':'false');});}
+  var sideToggle=document.querySelector('[data-sidebar-toggle]'),sidebar=document.getElementById('adminSidebar');
+  if(sideToggle&&sidebar){sideToggle.addEventListener('click',function(){var open=sidebar.classList.toggle('open');sideToggle.setAttribute('aria-expanded',open?'true':'false');});}
+  function activate(){
+    var hash=(location.hash||'').replace('#','');
+    document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-nav')===hash||(!hash&&a.getAttribute('data-nav')==='beranda'));});
+    if(sidebar)sidebar.classList.remove('open'); if(nav)nav.classList.remove('open');
+  }
+  window.addEventListener('hashchange',activate);activate();
+})();
+</script>
+</body>
+</html>
