@@ -1,0 +1,1 @@
+{"version":2,"defects":{"CrmLogicTest::testHitungTierSesuaiAkumulasiBelanja":8,"CrmLogicTest::testMultiplierTier":8},"times":{"CrmLogicTest::testHitungTierSesuaiAkumulasiBelanja":1.266,"CrmLogicTest::testMultiplierTier":0,"CrmLogicTest::testNilaiTukarPoinKonstanta":0.003,"HealthTest::testIsDefinedAppPath":0.041,"HealthTest::testBaseUrlHasBeenSet":0.067}}

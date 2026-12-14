@@ -1,0 +1,23 @@
+{
+  "name": "derr_silimade",
+  "version": "1.0.0",
+  "description": "CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure. More information can be found at the [official site](https://codeigniter.com).",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:e2e": "e2e run",
+    "build:css": "npx tailwindcss@3 -c tailwind.config.js -i resources/css/storefront.css -o public/assets/css/storefront.min.css --minify"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@e2e-dev/web": "^0.17.2",
+    "e2e": "^0.26.1",
+    "playwright": "^1.65.2"
+  }
+}

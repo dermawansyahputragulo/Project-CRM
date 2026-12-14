@@ -1,0 +1,9 @@
+Crm Logic
+ [x] Hitung tier sesuai akumulasi belanja
+ [x] Multiplier tier
+ [x] Nilai tukar poin konstanta
+
+Health
+ [x] Is defined app path
+ [x] Base url has been set
+

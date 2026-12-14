@@ -1,0 +1,56 @@
+{
+  "skills": {
+    "better-ui": {
+      "commit": "185cb53a3035d48212cb9b553770400c89e249f3",
+      "computedHash": "e9e9bedb426428a6f9d86927b77f14b6acc3d348a7ec9552c071bc2bfb39ca65",
+      "ref": "main",
+      "skillPath": "skills/better-ui/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "create-verification-skill": {
+      "commit": "ff59213b09fb14ce741b9d0642155431271a31c7",
+      "computedHash": "9fea0eabbdedc671cd774ecde0968b635006b38daa41396e6f7c79d89d8f9930",
+      "skillPath": "skills/create-verification-skill/SKILL.md",
+      "source": "e2e-inc/e2e",
+      "sourceType": "github"
+    },
+    "design-motion-principles": {
+      "commit": "4a9ca879f24a361f4dca4174fe2da0f67b5ddee3",
+      "computedHash": "afbcdb7fd0afa5cd5aaa43e4766e7326067f2ee45901e35aef912243259d0735",
+      "skillPath": "skills/design-motion-principles/SKILL.md",
+      "source": "kylezantos/design-motion-principles",
+      "sourceType": "github"
+    },
+    "desktop-computer-use": {
+      "commit": "ff59213b09fb14ce741b9d0642155431271a31c7",
+      "computedHash": "9c2ba1f9f7192b103b2a92d17c6593a806c2ced883b56b557adc98737185baa9",
+      "skillPath": "skills/desktop-computer-use/SKILL.md",
+      "source": "e2e-inc/e2e",
+      "sourceType": "github"
+    },
+    "e2e": {
+      "commit": "ff59213b09fb14ce741b9d0642155431271a31c7",
+      "computedHash": "3595385d533f911d4bfb161a2e142cca9fbf7d2d4045d922b9fcf20d15da4324",
+      "skillPath": "skills/e2e/SKILL.md",
+      "source": "e2e-inc/e2e",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "ref": "main",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "migrate-to-e2e": {
+      "commit": "ff59213b09fb14ce741b9d0642155431271a31c7",
+      "computedHash": "19312d616eef453b1e8146f6e79df374035742cfb18e39a5c4f84d8838d8dd60",
+      "skillPath": "skills/migrate-to-e2e/SKILL.md",
+      "source": "e2e-inc/e2e",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="CLI Arguments" tests="5" assertions="13" errors="0" failures="0" skipped="0" time="2.034227">
+    <testsuite name="CrmLogicTest" file="C:\MAWAN KULIAH\SM5\FRAMEWORK\PRIBADI\derr-v6\derr_silimade\tests\unit\CrmLogicTest.php" tests="3" assertions="10" errors="0" failures="0" skipped="0" time="1.921514">
+      <testcase name="testHitungTierSesuaiAkumulasiBelanja" file="C:\MAWAN KULIAH\SM5\FRAMEWORK\PRIBADI\derr-v6\derr_silimade\tests\unit\CrmLogicTest.php" line="12" class="CrmLogicTest" classname="CrmLogicTest" assertions="5" time="1.912114"/>
+      <testcase name="testMultiplierTier" file="C:\MAWAN KULIAH\SM5\FRAMEWORK\PRIBADI\derr-v6\derr_silimade\tests\unit\CrmLogicTest.php" line="21" class="CrmLogicTest" classname="CrmLogicTest" assertions="4" time="0.003848"/>
+      <testcase name="testNilaiTukarPoinKonstanta" file="C:\MAWAN KULIAH\SM5\FRAMEWORK\PRIBADI\derr-v6\derr_silimade\tests\unit\CrmLogicTest.php" line="29" class="CrmLogicTest" classname="CrmLogicTest" assertions="1" time="0.005552"/>
+    </testsuite>
+    <testsuite name="HealthTest" file="C:\MAWAN KULIAH\SM5\FRAMEWORK\PRIBADI\derr-v6\derr_silimade\tests\unit\HealthTest.php" tests="2" assertions="3" errors="0" failures="0" skipped="0" time="0.112713">
+      <testcase name="testIsDefinedAppPath" file="C:\MAWAN KULIAH\SM5\FRAMEWORK\PRIBADI\derr-v6\derr_silimade\tests\unit\HealthTest.php" line="12" class="HealthTest" classname="HealthTest" assertions="1" time="0.042935"/>
+      <testcase name="testBaseUrlHasBeenSet" file="C:\MAWAN KULIAH\SM5\FRAMEWORK\PRIBADI\derr-v6\derr_silimade\tests\unit\HealthTest.php" line="17" class="HealthTest" classname="HealthTest" assertions="2" time="0.069778"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

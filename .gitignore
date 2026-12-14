@@ -1,0 +1,39 @@
+# Environment dan rahasia
+.env
+.env.*
+!.env.example
+
+# Dependensi Composer dan Node
+/vendor/
+node_modules/
+
+# File runtime CodeIgniter 4
+/writable/cache/*
+!/writable/cache/.gitkeep
+/writable/logs/*
+!/writable/logs/.gitkeep
+/writable/session/*
+!/writable/session/.gitkeep
+/writable/uploads/*
+!/writable/uploads/.gitkeep
+/writable/debugbar/*
+!/writable/debugbar/.gitkeep
+
+# Upload pengguna
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Cache dan hasil pengujian
+.phpunit.result.cache
+/coverage/
+
+# Editor dan sistem operasi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Log dan file sementara
+*.log
+*.tmp
+*.bak
