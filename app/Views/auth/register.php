@@ -15,4 +15,8 @@
 <label for="konfirmasi_password">Konfirmasi kata sandi<input id="konfirmasi_password" type="password" name="konfirmasi_password" autocomplete="new-password" placeholder="Ulangi kata sandi" required></label>
 <button class="btn" type="submit">Daftar</button><?= form_close() ?>
 <p class="auth-links">Sudah punya akun? <a href="<?= site_url('login') ?>">Masuk di sini</a><br><a href="<?= site_url('/') ?>">← Kembali ke beranda</a></p>
-</main></body></html>
+</main>
+<script src="<?= base_url('assets/vendor/gsap.min.js') ?>" defer></script>
+<script src="<?= base_url('assets/vendor/ScrollTrigger.min.js') ?>" defer></script>
+<script src="<?= base_url('assets/js/crm-ux.js') ?>" defer></script>
+</body></html>

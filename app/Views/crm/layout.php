@@ -68,19 +68,8 @@ $point = isset($user['poin']) ? (int) $user['poin'] : null;
 </main>
 <?php if (!$isAdmin): ?><footer class="footer"><span>Warung Bakso Gangsar · Aek Kanopan</span><span>Menu, promo, point, dan voucher dalam satu CRM.</span></footer><?php endif; ?>
 <?php if ($isAdmin): ?></div><?php endif; ?>
-<script>
-(function(){
-  var navToggle=document.querySelector('[data-nav-toggle]'),nav=document.getElementById('customerNav');
-  if(navToggle&&nav){navToggle.addEventListener('click',function(){var open=nav.classList.toggle('open');navToggle.setAttribute('aria-expanded',open?'true':'false');});}
-  var sideToggle=document.querySelector('[data-sidebar-toggle]'),sidebar=document.getElementById('adminSidebar');
-  if(sideToggle&&sidebar){sideToggle.addEventListener('click',function(){var open=sidebar.classList.toggle('open');sideToggle.setAttribute('aria-expanded',open?'true':'false');});}
-  function activate(){
-    var hash=(location.hash||'').replace('#','');
-    document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-nav')===hash||(!hash&&a.getAttribute('data-nav')==='beranda'));});
-    if(sidebar)sidebar.classList.remove('open'); if(nav)nav.classList.remove('open');
-  }
-  window.addEventListener('hashchange',activate);activate();
-})();
-</script>
+<script src="<?= base_url('assets/vendor/gsap.min.js') ?>" defer></script>
+<script src="<?= base_url('assets/vendor/ScrollTrigger.min.js') ?>" defer></script>
+<script src="<?= base_url('assets/js/crm-ux.js') ?>" defer></script>
 </body>
 </html>

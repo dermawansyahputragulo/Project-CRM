@@ -10,4 +10,8 @@
 <label for="email">Email<input id="email" type="email" name="email" autocomplete="email" placeholder="Masukkan email terdaftar" value="<?= old('email') ?>" required></label>
 <button class="btn" type="submit">Kirim Link Reset</button><?= form_close() ?>
 <p class="auth-links">Sudah ingat kata sandi? <a href="<?= site_url('login') ?>">Kembali ke halaman masuk</a></p>
-</main></body></html>
+</main>
+<script src="<?= base_url('assets/vendor/gsap.min.js') ?>" defer></script>
+<script src="<?= base_url('assets/vendor/ScrollTrigger.min.js') ?>" defer></script>
+<script src="<?= base_url('assets/js/crm-ux.js') ?>" defer></script>
+</body></html>

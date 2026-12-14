@@ -12,4 +12,8 @@
 <div class="actions" style="justify-content:space-between;margin-bottom:18px"><label class="check"><input type="checkbox" name="remember_me" value="1"> Ingat saya</label><a href="<?= site_url('forgot-password') ?>">Lupa kata sandi?</a></div>
 <button class="btn" type="submit">Masuk</button><?= form_close() ?>
 <p class="auth-links">Belum punya akun pelanggan? <a href="<?= site_url('register') ?>">Daftar pelanggan</a><br><a href="<?= site_url('/') ?>">← Kembali ke beranda</a></p>
-</main></body></html>
+</main>
+<script src="<?= base_url('assets/vendor/gsap.min.js') ?>" defer></script>
+<script src="<?= base_url('assets/vendor/ScrollTrigger.min.js') ?>" defer></script>
+<script src="<?= base_url('assets/js/crm-ux.js') ?>" defer></script>
+</body></html>

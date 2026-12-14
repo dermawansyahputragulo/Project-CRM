@@ -34,7 +34,7 @@ $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['statu
 <?php if ($promos): ?>
 <section class="section" aria-labelledby="promo-title">
   <div class="section-head"><div><h2 id="promo-title">Promo aktif</h2><p>Potongan yang sedang berlaku di warung.</p></div></div>
-  <div class="grid">
+  <div class="grid promo-grid" data-promo-grid>
   <?php foreach ($promos as $p): ?>
     <article class="card promo-card">
       <span class="badge"><?= $p['berlaku_mulai'] === $p['berlaku_sampai'] ? 'Diskon hari ini' : 'Promo aktif' ?></span>
@@ -49,15 +49,15 @@ $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['statu
 
 <section class="section" id="menu" aria-labelledby="menu-title">
   <div class="section-head"><div><h2 id="menu-title">Menu &amp; harga</h2><p>Harga normal dan harga promo ditampilkan apa adanya.</p></div><span class="badge green"><?= count($menus) ?> menu tersedia</span></div>
-  <form method="get" action="<?= site_url('pelanggan') ?>" class="card" aria-label="Cari menu"><div class="form-grid">
+  <form method="get" action="<?= site_url('pelanggan') ?>" class="card search-card" aria-label="Cari menu"><div class="form-grid">
     <label for="menu-q">Cari menu<input id="menu-q" type="search" name="q" value="<?= esc($q ?? '') ?>" placeholder="Nama atau deskripsi menu"></label>
     <label for="menu-kategori">Kategori<select id="menu-kategori" name="kategori"><option value="">Semua kategori</option>
     <?php foreach (($kategoriMenu ?? []) as $kat): ?><option value="<?= esc($kat) ?>" <?= ($kategoriTerpilih ?? '') === $kat ? 'selected' : '' ?>><?= esc($kat) ?></option><?php endforeach; ?></select></label>
   </div><div class="actions"><button class="btn" type="submit">Cari</button><?php if (!empty($q) || !empty($kategoriTerpilih)): ?><a class="btn soft" href="<?= site_url('pelanggan#menu') ?>">Reset</a><?php endif; ?></div></form>
   <?php if (!$menus): ?><div class="card empty">Tidak ada menu yang cocok dengan pencarian.</div><?php endif; ?>
-  <div class="grid">
+  <div class="grid" data-menu-grid>
   <?php foreach ($menus as $m): $initial = strtoupper(substr(trim($m['nama']), 0, 1)); ?>
-    <article class="card menu-card">
+    <article class="card menu-card" data-kategori="<?= esc($m['kategori']) ?>">
       <div class="menu-visual" aria-hidden="true"><?= esc($initial) ?></div>
       <div><span class="badge"><?= esc($m['kategori']) ?></span><?php if (!empty($m['promo'])): ?> <span class="badge green"><?= esc($m['promo']['nama']) ?></span><?php endif; ?></div>
       <h3><?= esc($m['nama']) ?></h3>
@@ -84,12 +84,12 @@ $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['statu
     </aside>
     <div class="card">
       <div class="voucher-top"><h3>Voucher saya</h3><span class="badge green"><?= $aktifVoucher ?> aktif</span></div>
-      <?php if ($vouchers): foreach ($vouchers as $v): ?>
-        <article class="voucher-card">
+      <?php if ($vouchers): ?><div data-voucher-list><?php foreach ($vouchers as $v): ?>
+        <article class="voucher-card" data-status="<?= esc($v['status']) ?>">
           <div class="voucher-top"><span class="voucher-code"><?= esc($v['kode']) ?></span><span class="badge <?= $v['status'] === 'belum_dipakai' ? 'green' : 'gray' ?>"><?= esc(str_replace('_', ' ', $v['status'])) ?></span></div>
           <p class="muted">Potongan <?= $rp($v['nilai']) ?> · min. belanja <?= $rp($v['min_belanja']) ?> · berlaku s.d. <?= esc($tanggal($v['berlaku_sampai'])) ?></p>
         </article>
-      <?php endforeach; else: ?><p class="muted">Belum ada voucher. Tukar point untuk membuat voucher pertamamu.</p><?php endif; ?>
+      <?php endforeach; ?></div><?php else: ?><p class="muted">Belum ada voucher. Tukar point untuk membuat voucher pertamamu.</p><?php endif; ?>
       <div class="actions">
         <form method="post" action="<?= site_url('pelanggan/tukar-poin') ?>"><?= csrf_field() ?><button class="btn" type="submit">Tukar <?= esc($aturan['poin_tukar']) ?> Point</button></form>
         <span class="small muted">Voucher baru berlaku <?= esc($aturan['masa_berlaku_hari']) ?> hari, min. belanja <?= $rp($aturan['min_belanja_voucher']) ?>.</span>
@@ -159,14 +159,14 @@ $aktifVoucher = $user ? count(array_filter($vouchers, static fn($v) => $v['statu
       <button class="btn" type="submit">Kirim Kritik &amp; Saran</button>
     </form>
   </div>
-  <?php foreach (($kritik ?? []) as $k): ?>
+  <div class="kritik-list" data-kritik-list><?php foreach (($kritik ?? []) as $k): ?>
   <article class="card">
     <div class="voucher-top"><strong><?= esc($k['subjek']) ?></strong><span class="badge <?= $k['status'] === 'ditanggapi' ? 'green' : 'gray' ?>"><?= esc($k['status']) ?></span></div>
     <p><?= esc($k['pesan']) ?></p>
     <p class="small muted"><?= esc($tanggal($k['created_at'])) ?></p>
     <?php if (!empty($k['balasan_admin'])): ?><p><strong>Tanggapan admin:</strong> <?= esc($k['balasan_admin']) ?></p><?php endif; ?>
   </article>
-  <?php endforeach; ?>
+  <?php endforeach; ?></div>
   <?php endif; ?>
 </section>
 <?= $this->endSection() ?>
