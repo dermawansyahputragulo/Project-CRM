@@ -21,7 +21,7 @@ button,input,select,textarea{font:inherit}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);min-width:0}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);min-width:0;flex:0 0 auto}
 .brand-mark{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:900;transition:transform var(--dur) var(--ease)}
 .brand:hover .brand-mark{transform:rotate(-8deg) scale(1.06)}
 .brand strong{display:block;font-size:18px;line-height:1.15;white-space:nowrap}
@@ -305,3 +305,5 @@ body{overflow-x:clip}
 .stat{font-size:clamp(23px,2.4vw,32px);overflow-wrap:normal;white-space:nowrap}
 .stat-card span{overflow-wrap:anywhere}
 .list-toolbar .list-search::before{content:"⌕";border:0;box-shadow:none;width:auto;height:auto;font-size:22px;line-height:1;color:var(--muted);transform:translateY(-52%)}
+
+@media(max-width:1500px){.customer-nav a{padding-inline:10px;font-size:15px}.point-pill{white-space:nowrap}}
